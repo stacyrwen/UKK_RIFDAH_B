@@ -1,0 +1,75 @@
+@model SalesHistoryViewModel
+@{
+    ViewData["Title"] = "Riwayat Transaksi";
+    var culture = new System.Globalization.CultureInfo("id-ID");
+}
+
+<div class="card-soft mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Filter Pegawai</label>
+            <select class="form-select" name="cashierName">
+                <option value="">Semua Pegawai</option>
+                @foreach (var cashier in Model.CashierOptions)
+                {
+                    <option value="@cashier" selected="@(Model.CashierName == cashier)">@cashier</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tanggal Mulai</label>
+            <input type="date" class="form-control" name="startDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tanggal Selesai</label>
+            <input type="date" class="form-control" name="endDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end gap-2">
+            <button class="btn btn-primary">Filter</button>
+            <a class="btn btn-outline-dark" asp-action="History">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Riwayat Transaksi</h4>
+        @if (Context.Session.GetString("Role") != UKK_RIFDAH_B.Helpers.Roles.Manager)
+        {
+            <a class="btn btn-primary" asp-action="Create">Transaksi Baru</a>
+        }
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Invoice</th>
+                <th>Tanggal</th>
+                <th>Kasir</th>
+                <th>Pelanggan</th>
+                <th>Meja</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Printed</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Sales)
+            {
+                <tr>
+                    <td>@item.InvoiceNumber</td>
+                    <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.Cashier?.FullName</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.CustomerName) ? "-" : item.CustomerName)</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.TableNumber) ? "-" : item.TableNumber)</td>
+                    <td>@item.Total.ToString("C0", culture)</td>
+                    <td><span class="badge-soft">@item.Status</span></td>
+                    <td>@(item.IsPrinted ? "Ya" : "Belum")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Detail" asp-route-id="@item.Id">Detail</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,91 @@
+﻿@using UKK_RIFDAH_B.Helpers
+@{
+    var role = Context.Session.GetString(SessionKeys.Role);
+    var fullName = Context.Session.GetString(SessionKeys.FullName);
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UKK_RIFDAH_B</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/UKK_RIFDAH_B.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div>
+                <a class="brand" asp-controller="Dashboard" asp-action="Index">UKK_RIFDAH_B</a>
+            </div>
+            <nav class="nav flex-column gap-2">
+                @if (string.IsNullOrWhiteSpace(role))
+                {
+                    <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                }
+                else
+                {
+                    <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    @if (role == Roles.Admin || role == Roles.Petugas)
+                    {
+                        <a class="nav-link" asp-controller="Sales" asp-action="Create">Kasir</a>
+                    }
+                    @if (role == Roles.Admin || role == Roles.Petugas || role == Roles.Manager)
+                    {
+                        <a class="nav-link" asp-controller="Sales" asp-action="History">Riwayat</a>
+                    }
+                    @if (role == Roles.Admin || role == Roles.Manager)
+                    {
+                        <a class="nav-link" asp-controller="Products" asp-action="Index">Produk</a>
+                        <a class="nav-link" asp-controller="Categories" asp-action="Index">Kategori</a>
+                    }
+                    @if (role == Roles.Admin)
+                    {
+                        <a class="nav-link" asp-controller="Users" asp-action="Index">Pengguna</a>
+                        <a class="nav-link" asp-controller="Sales" asp-action="DeleteRequests">Permintaan Hapus</a>
+                        <a class="nav-link" asp-controller="ActivityLogs" asp-action="Index">Logs Aktivitas</a>
+                    }
+                    @if (role == Roles.Manager)
+                    {
+                        <a class="nav-link" asp-controller="Reports" asp-action="Index">Laporan</a>
+                        <a class="nav-link" asp-controller="ActivityLogs" asp-action="Index">Logs Aktivitas</a>
+                    }
+                }
+            </nav>
+        </aside>
+        <div class="content">
+            <header class="topbar">
+                <div>
+                    <h2 class="mb-1">@ViewData["Title"]</h2>
+                </div>
+                <div class="topbar-actions">
+                    @if (!string.IsNullOrWhiteSpace(role))
+                    {
+                        <div class="text-end">
+                            <div class="fw-semibold">@fullName</div>
+                            <div class="small text-muted">@role</div>
+                        </div>
+                        <a class="btn btn-outline-dark" asp-controller="Account" asp-action="Logout">Logout</a>
+                    }
+                </div>
+            </header>
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success">@success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

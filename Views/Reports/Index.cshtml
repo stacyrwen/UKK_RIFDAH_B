@@ -1,0 +1,126 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Laporan";
+    var culture = new System.Globalization.CultureInfo("id-ID");
+}
+
+<div class="card-soft mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Mulai</label>
+            <input type="date" class="form-control" name="startDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Sampai</label>
+            <input type="date" class="form-control" name="endDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-primary">Filter Laporan</button>
+        </div>
+    </form>
+</div>
+
+<div class="stats-grid mb-4">
+    <div class="stat-card">
+        <div class="text-muted">Total Penjualan</div>
+        <h3>@Model.TotalSales.ToString("C0", culture)</h3>
+    </div>
+    <div class="stat-card">
+        <div class="text-muted">Transaksi</div>
+        <h3>@Model.Transactions</h3>
+    </div>
+    <div class="stat-card">
+        <div class="text-muted">Penjualan Diskon</div>
+        <h3>@Model.DiscountedSales.ToString("C0", culture)</h3>
+    </div>
+</div>
+
+<div class="grid-two">
+    <div class="table-wrap">
+        <h4>Produk Terlaris</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Qty</th>
+                    <th>Omzet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.BestSellingProducts)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.Revenue.ToString("C0", culture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-soft">
+        <h4>Statistik Produk</h4>
+        <h6>Kurang Laku</h6>
+        <ul>
+            @foreach (var item in Model.LeastSellingProducts)
+            {
+                <li>@item.ProductName (@item.Quantity item)</li>
+            }
+        </ul>
+
+        <h6>Tidak Laku</h6>
+        <ul>
+            @foreach (var item in Model.UnsoldProducts)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<div class="grid-two mt-4">
+    <div class="table-wrap">
+        <h4>Laporan Harian</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Transaksi</th>
+                    <th>Pendapatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DailySummaries)
+                {
+                    <tr>
+                        <td>@item.Label</td>
+                        <td>@item.Transactions</td>
+                        <td>@item.Revenue.ToString("C0", culture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-wrap">
+        <h4>Laporan Bulanan</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Bulan</th>
+                    <th>Transaksi</th>
+                    <th>Pendapatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.MonthlySummaries)
+                {
+                    <tr>
+                        <td>@item.Label</td>
+                        <td>@item.Transactions</td>
+                        <td>@item.Revenue.ToString("C0", culture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

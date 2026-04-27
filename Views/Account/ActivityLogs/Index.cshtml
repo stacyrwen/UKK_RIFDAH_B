@@ -1,0 +1,86 @@
+@model ActivityLogIndexViewModel
+@using UKK_RIFDAH_B.Helpers
+@{
+    ViewData["Title"] = "Logs Aktivitas";
+}
+
+<div class="card-soft mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Filter Role</label>
+            <select name="selectedRole" class="form-select">
+                <option value="">Semua Role</option>
+                <option value="@Roles.Admin" selected="@(Model.SelectedRole == Roles.Admin)">@Roles.Admin</option>
+                <option value="@Roles.Petugas" selected="@(Model.SelectedRole == Roles.Petugas)">@Roles.Petugas</option>
+                <option value="@Roles.Manager" selected="@(Model.SelectedRole == Roles.Manager)">@Roles.Manager</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Filter Fitur</label>
+            <select name="selectedFeature" class="form-select">
+                <option value="">Semua Fitur</option>
+                <option value="Autentikasi" selected="@(Model.SelectedFeature == "Autentikasi")">Autentikasi</option>
+                <option value="Transaksi" selected="@(Model.SelectedFeature == "Transaksi")">Transaksi</option>
+                <option value="Produk" selected="@(Model.SelectedFeature == "Produk")">Produk</option>
+                <option value="Kategori" selected="@(Model.SelectedFeature == "Kategori")">Kategori</option>
+                <option value="Pengguna" selected="@(Model.SelectedFeature == "Pengguna")">Pengguna</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Filter User</label>
+            <select name="selectedUserId" class="form-select">
+                <option value="">Semua User</option>
+                @foreach (var user in Model.Users)
+                {
+                    <option value="@user.Id" selected="@(Model.SelectedUserId == user.Id)">@user.FullName (@user.Role)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Mulai</label>
+            <input type="date" class="form-control" name="startDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Sampai</label>
+            <input type="date" class="form-control" name="endDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-6 d-flex align-items-end gap-2">
+            <button class="btn btn-primary">Terapkan Filter</button>
+            <a class="btn btn-outline-dark" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrap">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Jejak Aktivitas Sistem</h4>
+        <span class="badge-soft">@Model.Logs.Count log ditampilkan</span>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Waktu</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Fitur</th>
+                <th>Aksi</th>
+                <th>Referensi</th>
+                <th>Keterangan</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Logs)
+            {
+                <tr>
+                    <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td>@(item.User?.FullName ?? "-")</td>
+                    <td>@(item.User?.Role ?? "-")</td>
+                    <td>@item.Feature</td>
+                    <td>@item.Action</td>
+                    <td>@(item.ReferenceNumber ?? "-")</td>
+                    <td>@(item.Description ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

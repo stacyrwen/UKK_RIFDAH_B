@@ -1,0 +1,42 @@
+@model IEnumerable<DeletionRequest>
+@{
+    ViewData["Title"] = "Permintaan Hapus";
+}
+
+<div class="table-wrap">
+    <h4 class="mb-3">Permintaan Hapus Data</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Invoice</th>
+                <th>Pemohon</th>
+                <th>Alasan</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Sale?.InvoiceNumber</td>
+                    <td>@item.RequestedBy?.FullName</td>
+                    <td>@item.Reason</td>
+                    <td>@item.Status</td>
+                    <td class="text-end">
+                        <form asp-action="UpdateDeleteRequest" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="status" value="Approved" />
+                            <button class="btn btn-sm btn-outline-primary">Approve</button>
+                        </form>
+                        <form asp-action="UpdateDeleteRequest" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="status" value="Rejected" />
+                            <button class="btn btn-sm btn-outline-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

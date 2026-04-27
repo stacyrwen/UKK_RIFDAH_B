@@ -1,0 +1,151 @@
+@model SaleCheckoutViewModel
+@{
+    ViewData["Title"] = "Kasir";
+    var culture = new System.Globalization.CultureInfo("id-ID");
+}
+
+<div class="grid-two">
+    <div>
+        <div class="card-soft mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="badge-soft mb-2">@Model.Sale.InvoiceNumber</div>
+                    <h4 class="mb-0">Transaksi Kasir</h4>
+                </div>
+                <form asp-action="CancelDraft" method="post">
+                    <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+                    <button class="btn btn-outline-danger">Batalkan Belanja</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card-soft mb-3">
+            <h5>Tambah Produk</h5>
+            <form asp-action="AddItem" method="post" class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+                <div class="col-md-6">
+                    <label class="form-label">Pilih Produk</label>
+                    <select class="form-select" name="productId">
+                        <option value="">Pilih produk</option>
+                        @foreach (var product in Model.ProductOptions)
+                        {
+                            <option value="@product.Id">@product.Name - @product.Price.ToString("C0", culture)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Qty</label>
+                    <input type="number" class="form-control" name="quantity" value="1" min="1" />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100">Tambah</button>
+                </div>
+            </form>
+
+            <form asp-action="AddItem" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+                <div class="col-md-9">
+                    <label class="form-label">Input Barcode</label>
+                    <input type="text" class="form-control" name="barcode" placeholder="Scan / ketik barcode" />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-dark w-100">Tambah Barcode</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <h5>Keranjang</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga</th>
+                        <th>Diskon</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Sale.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Belum ada item di keranjang.</td>
+                        </tr>
+                    }
+                    @foreach (var item in Model.Sale.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.UnitPrice.ToString("C0", culture)</td>
+                            <td>@item.DiscountPercent %</td>
+                            <td>
+                                <form asp-action="UpdateQuantity" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control" style="width: 90px;" />
+                                    <button class="btn btn-sm btn-outline-primary">Update</button>
+                                </form>
+                            </td>
+                            <td>@item.Total.ToString("C0", culture)</td>
+                            <td class="text-end">
+                                <form asp-action="RemoveItem" method="post">
+                                    <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-soft">
+        <h5>Pembayaran</h5>
+        <form asp-action="Complete" method="post">
+            <input type="hidden" name="saleId" value="@Model.Sale.Id" />
+            <div class="mb-3">
+                <label class="form-label">Nama Pelanggan</label>
+                <input class="form-control" name="customerName" value="@Model.Sale.CustomerName" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email Member</label>
+                <input class="form-control" name="memberEmail" value="@Model.Sale.MemberEmail" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nomor Meja</label>
+                <input class="form-control" name="tableNumber" value="@Model.Sale.TableNumber" placeholder="Contoh: A01 / 5" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Diskon Tambahan</label>
+                <input class="form-control" type="number" step="0.01" name="extraDiscount" value="0" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nominal Bayar</label>
+                <input class="form-control" type="number" step="0.01" name="paidAmount" value="@Model.Sale.Total" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Catatan</label>
+                <textarea class="form-control" name="notes"></textarea>
+            </div>
+            <div class="card-soft mb-3">
+                <div class="d-flex justify-content-between">
+                    <span>Subtotal</span>
+                    <strong>@Model.Sale.Subtotal.ToString("C0", culture)</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Diskon</span>
+                    <strong>@Model.Sale.DiscountAmount.ToString("C0", culture)</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Total</span>
+                    <strong>@Model.Sale.Total.ToString("C0", culture)</strong>
+                </div>
+            </div>
+            <button class="btn btn-primary w-100">Selesaikan Transaksi</button>
+        </form>
+    </div>
+</div>
